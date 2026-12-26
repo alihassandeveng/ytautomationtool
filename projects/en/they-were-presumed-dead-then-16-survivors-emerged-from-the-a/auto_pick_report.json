@@ -1,0 +1,16 @@
+{
+  "scenes": 100,
+  "picked": 100,
+  "empty": [],
+  "soft_scenes": 0,
+  "keyword_only_scenes": 74,
+  "ai_scenes": 54,
+  "weak_scene_share": 0.74,
+  "llm_down": true,
+  "minutes": 11.4,
+  "needs_review": true,
+  "reasons": [
+    "Gemini quota ran out; some scenes matched by keywords only",
+    "74% of scenes are weak matches (over 25%)"
+  ]
+}

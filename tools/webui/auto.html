@@ -1,0 +1,585 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>New Auto Video</title>
+<style>
+  :root {
+    --bg: #0f1115; --panel: #161922; --panel-2: #1d212c; --border: #2a2f3d;
+    --text: #e4e6eb; --muted: #8b90a0; --accent: #5aa9ff; --accent-2: #58d68d;
+    --danger: #ff6b6b; --warn: #f5c05a; --input-bg: #0c0e13;
+    --ok-bg: #0f2618; --ok-border: #2c6e44; --ok-text: #a5eec4;
+    --warn-bg: #26200f; --warn-border: #6e5a2c; --warn-text: #eedca5;
+    --err-bg: #260f0f; --err-border: #6e2c2c; --err-text: #eea5a5;
+    --run-bg: #14213a; --run-border: #29416e; --run-text: #9cc8ff;
+    --btn-text: #06210f; --shadow: none;
+  }
+  html[data-theme="light"] {
+    --bg: #f3f5f8; --panel: #ffffff; --panel-2: #eef1f6; --border: #dfe4ec;
+    --text: #16202c; --muted: #5b6a7e; --accent: #2563eb; --accent-2: #16a34a;
+    --danger: #dc2626; --warn: #b45309; --input-bg: #ffffff;
+    --ok-bg: #ecfdf3; --ok-border: #a6e6c3; --ok-text: #11603a;
+    --warn-bg: #fffbeb; --warn-border: #eeddaa; --warn-text: #8a6116;
+    --err-bg: #fdf0f0; --err-border: #f2bcbc; --err-text: #991f1f;
+    --run-bg: #e8effe; --run-border: #bdd0f7; --run-text: #1d4ed8;
+    --btn-text: #ffffff; --shadow: 0 1px 3px rgba(16,24,40,.07), 0 1px 2px rgba(16,24,40,.04);
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); color: var(--text);
+    font: 15px/1.5 -apple-system, "Segoe UI", Roboto, Arial, sans-serif; }
+  .wrap { max-width: 860px; margin: 0 auto; padding: 22px 16px 60px; }
+  header { display: flex; align-items: center; gap: 12px; margin-bottom: 18px; flex-wrap: wrap; }
+  header h1 { font-size: 22px; margin: 0; }
+  header .grow { flex: 1; }
+  a { color: var(--accent); }
+  .linkbtn { background: var(--panel-2); border: 1px solid var(--border); color: var(--text);
+    padding: 6px 12px; border-radius: 999px; font-size: 13px; text-decoration: none; cursor: pointer; }
+  .linkbtn:hover { border-color: var(--accent); }
+  .card { background: var(--panel); border: 1px solid var(--border); border-radius: 14px;
+    padding: 20px; margin-bottom: 18px; box-shadow: var(--shadow); }
+  .card h2 { font-size: 17px; margin: 0 0 14px; }
+  label.f { display: block; font-weight: 600; font-size: 13.5px; margin: 16px 0 6px; }
+  label.f:first-of-type { margin-top: 0; }
+  .hint { color: var(--muted); font-size: 12.5px; margin-top: 5px; }
+  input[type=text], input[type=url], input[type=datetime-local], input[type=file], select, textarea {
+    width: 100%; background: var(--input-bg); color: var(--text); border: 1px solid var(--border);
+    border-radius: 9px; padding: 10px 12px; font: inherit; }
+  input:focus, select:focus, textarea:focus { outline: 2px solid var(--accent); outline-offset: -1px; border-color: transparent; }
+  textarea { min-height: 220px; resize: vertical; line-height: 1.55; }
+  .row { display: flex; gap: 12px; flex-wrap: wrap; }
+  .row > * { flex: 1 1 200px; }
+  .seg { display: inline-flex; border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
+  .seg button { background: var(--panel-2); color: var(--text); border: 0; padding: 9px 16px;
+    font: inherit; font-size: 14px; cursor: pointer; }
+  .seg button + button { border-left: 1px solid var(--border); }
+  .seg button.on { background: var(--accent); color: #fff; font-weight: 600; }
+  .check { display: flex; align-items: center; gap: 8px; margin-top: 10px; font-size: 14px; cursor: pointer; }
+  .check input { width: 17px; height: 17px; }
+  .go { margin-top: 20px; width: 100%; background: var(--accent-2); color: var(--btn-text); border: 0;
+    border-radius: 11px; padding: 14px; font-size: 17px; font-weight: 700; cursor: pointer; }
+  .go:disabled { opacity: .55; cursor: default; }
+  .msg { margin-top: 14px; padding: 12px 14px; border-radius: 10px; font-size: 14px; display: none; }
+  .msg.ok { display: block; background: var(--ok-bg); border: 1px solid var(--ok-border); color: var(--ok-text); }
+  .msg.warn { display: block; background: var(--warn-bg); border: 1px solid var(--warn-border); color: var(--warn-text); }
+  .msg.err { display: block; background: var(--err-bg); border: 1px solid var(--err-border); color: var(--err-text); }
+  .msg a { color: inherit; font-weight: 600; }
+  pre.log { white-space: pre-wrap; font-size: 12px; max-height: 160px; overflow: auto; margin: 8px 0 0; }
+  .videos { display: flex; flex-direction: column; gap: 10px; }
+  .v { border: 1px solid var(--border); border-radius: 11px; padding: 12px 14px; background: var(--panel-2); }
+  .v .top { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .v .name { font-weight: 700; font-size: 15px; word-break: break-all; }
+  .v .grow { flex: 1; }
+  .chip { font-size: 12.5px; font-weight: 600; padding: 3px 10px; border-radius: 999px; border: 1px solid; white-space: nowrap; }
+  .chip.run { background: var(--run-bg); border-color: var(--run-border); color: var(--run-text); }
+  .chip.ok { background: var(--ok-bg); border-color: var(--ok-border); color: var(--ok-text); }
+  .chip.warn { background: var(--warn-bg); border-color: var(--warn-border); color: var(--warn-text); }
+  .chip.err { background: var(--err-bg); border-color: var(--err-border); color: var(--err-text); }
+  .v .meta { color: var(--muted); font-size: 13px; margin-top: 5px; }
+  .v .links { display: flex; gap: 14px; flex-wrap: wrap; margin-top: 7px; font-size: 13.5px; }
+  .v .title { margin-top: 5px; font-size: 13.5px; }
+  .spin { display: inline-block; width: 10px; height: 10px; border-radius: 50%; border: 2px solid currentColor;
+    border-right-color: transparent; animation: sp 1s linear infinite; vertical-align: -1px; margin-right: 5px; }
+  @keyframes sp { to { transform: rotate(360deg); } }
+  .empty { color: var(--muted); font-size: 14px; }
+  .steps { margin: 0; padding-left: 20px; color: var(--muted); font-size: 13.5px; }
+  .steps li { margin: 3px 0; }
+  .chpanel { margin-top: 12px; padding: 14px 16px; border: 1px solid var(--border); border-radius: 11px; background: var(--panel-2); }
+  .chpanel .linkbtn { background: var(--panel); }
+  .chstep { margin-top: 16px; font-size: 14px; }
+  #chsteps .chstep:first-child { margin-top: 0; }
+  #chclient { margin-bottom: 16px; }
+  .chstep .hint { margin: 4px 0 8px; }
+  .copyrow { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
+  .copyrow span { flex: 0 0 52px; color: var(--muted); font-size: 13px; }
+  .copyrow input { flex: 1; min-width: 0; }
+  input[type=password] { background: var(--input-bg); color: var(--text); border: 1px solid var(--border); border-radius: 9px; padding: 10px 12px; font: inherit; }
+  @media (max-width: 560px) { .wrap { padding: 16px 12px 50px; } .card { padding: 16px; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>&#128640; New auto video</h1>
+    <span class="grow"></span>
+    <a class="linkbtn" href="/">&larr; Dashboard</a>
+    <button class="linkbtn" id="theme"></button>
+  </header>
+
+  <div class="card">
+    <h2>1. What's the video?</h2>
+    <div class="row">
+      <div>
+        <label class="f" for="name">Video name</label>
+        <input type="text" id="name" placeholder="e.g. Life in Mongolia" autocomplete="off">
+        <div class="hint" id="namehint">Only for you. YouTube's title is written automatically.</div>
+      </div>
+      <div style="flex:0 1 180px">
+        <label class="f" for="lang">Language</label>
+        <select id="lang"></select>
+      </div>
+    </div>
+
+    <label class="f">Start from</label>
+    <div class="seg" id="mode">
+      <button data-m="script" class="on">&#128221; My script</button>
+      <button data-m="link">&#128279; A YouTube link</button>
+      <button data-m="speaker">&#127908; Speaker audio + cutout</button>
+    </div>
+
+    <div id="scriptbox">
+      <label class="f" for="script">Script (the narration)</label>
+      <textarea id="script" placeholder="Paste the whole narration here..."></textarea>
+      <div class="hint" id="est">&nbsp;</div>
+    </div>
+    <div id="linkbox" style="display:none">
+      <label class="f" for="link">YouTube link</label>
+      <input type="url" id="link" placeholder="https://www.youtube.com/watch?v=...">
+      <label class="check"><input type="checkbox" id="documentary"> Rewrite in documentary style</label>
+      <div class="hint">Its transcript is fetched and rewritten into a new script. If YouTube blocks it
+        from GitHub's machines, paste a script instead.</div>
+    </div>
+    <div id="speakerbox" style="display:none">
+      <label class="f" for="audio">Audio of the talk</label>
+      <input type="file" id="audio" accept="audio/*,video/mp4,.m4a,.mp3,.wav,.ogg,.opus">
+      <div class="hint" id="audiohint">MP3, WAV, M4A... The captions and matching clips are made from what is said.</div>
+      <label class="f" for="cutout">Cutout of the speaker (PNG, no background)</label>
+      <input type="file" id="cutout" accept="image/png,image/webp">
+      <img id="cutprev" alt="Cutout preview" style="display:none;max-height:180px;margin-top:10px;border-radius:9px;background:repeating-conic-gradient(#8884 0 25%,transparent 0 50%) 0 0/20px 20px">
+      <div class="row">
+        <div><label class="f" for="speaker" style="margin-top:16px">Speaker name (optional)</label>
+          <input type="text" id="speaker" maxlength="60" autocomplete="off" placeholder="e.g. Nilda Chiaraviglio">
+          <div class="hint">Shown under the audio wave.</div></div>
+        <div><label class="f" for="watermark" style="margin-top:16px">Channel name (optional)</label>
+          <input type="text" id="watermark" maxlength="60" autocomplete="off" placeholder="e.g. RENACE CON FUERZA">
+          <div class="hint">Shown faintly in the top right corner.</div></div>
+      </div>
+      <div class="row">
+        <div style="flex:0 1 180px"><label class="f" for="side" style="margin-top:16px">Speaker stands on the</label>
+          <select id="side"><option value="left">Left</option><option value="right">Right</option></select></div>
+        <div style="flex:0 1 130px"><label class="f" for="accent" style="margin-top:16px">Highlight colour</label>
+          <input type="color" id="accent" value="#FFC400" style="width:100%;height:43px;border:1px solid var(--border);border-radius:9px;background:var(--input-bg)"></div>
+      </div>
+      <div class="hint">Your GitHub repo is public, so the audio and cutout can be seen there. Only use recordings
+        and photos you have permission to publish.</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>2. Which channel?</h2>
+    <select id="channel" aria-label="YouTube channel"></select>
+    <button class="linkbtn" id="chopen" style="margin-top:12px" aria-expanded="false" aria-controls="chpanel">&#65291; Add or connect a channel</button>
+    <div id="chpanel" class="chpanel" style="display:none">
+      <div id="chclient" style="display:none">
+        <label class="f" for="chfile">First, add your Google client file</label>
+        <input type="file" id="chfile" accept="application/json,.json">
+        <div class="hint">The <code>client_secret&hellip;.json</code> you downloaded from Google Cloud. Use the same file as for
+          your first channel. It stays on this machine and is never sent to GitHub.</div>
+      </div>
+      <div id="chsteps">
+        <div class="chstep"><b>1. Sign in with Google</b>
+          <div class="hint">Choose the channel you want to add, tick both permissions and click Continue.
+            If Google says the app isn't verified: <b>Advanced &rarr; Go to&hellip;</b> (it's your own app).</div>
+          <button class="linkbtn" id="chsign">Sign in with Google</button>
+          <span id="chlink"></span></div>
+        <div class="chstep"><label for="chaddr"><b>2. Paste the address here</b></label>
+          <div class="hint">At the end the page says <b>"This site can't be reached"</b>. That's expected.
+            Copy its full address from the address bar.</div>
+          <input type="text" id="chaddr" placeholder="http://127.0.0.1:53682/?state=..." autocomplete="off" spellcheck="false">
+          <button class="linkbtn" id="chsave" style="margin-top:8px">Add this channel</button></div>
+      </div>
+      <div class="msg" id="chmsg" role="status"></div>
+      <div id="chdone" class="chstep" style="display:none"><b>3. Save the login on GitHub</b>
+        <div class="hint">Open the GitHub page, paste these two values and click <b>Add secret</b>. Don't show the
+          secret to anyone: it allows uploads to your channel.</div>
+        <div class="copyrow"><span>Name</span><input type="text" id="chsecname" readonly aria-label="Secret name"><button class="linkbtn" data-copy="chsecname">Copy</button></div>
+        <div class="copyrow"><span>Secret</span><input type="password" id="chsecval" readonly autocomplete="off" aria-label="Secret value"><button class="linkbtn" data-copy="chsecval">Copy</button></div>
+        <div style="margin-top:10px"><a id="chghlink" target="_blank" rel="noopener">Open GitHub to add it &nearr;</a></div>
+        <div class="hint" id="chafter"></div></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>3. When should it go public?</h2>
+    <input type="datetime-local" id="when">
+    <div class="hint" id="tzhint"></div>
+    <label class="check"><input type="checkbox" id="nosched"> Don't schedule &mdash; keep it private, I'll publish it myself</label>
+    <div class="msg" id="whenwarn"></div>
+    <button class="go" id="go">&#128640; Make the video</button>
+    <div class="msg" id="result"></div>
+  </div>
+
+  <div class="card">
+    <h2 style="display:flex;align-items:center;gap:10px">Your auto videos
+      <span class="grow" style="flex:1"></span>
+      <button class="linkbtn" id="refresh">&#8635; Refresh</button></h2>
+    <div class="videos" id="videos"><div class="empty">Loading...</div></div>
+    <div class="hint" id="checked"></div>
+  </div>
+
+  <div class="card">
+    <h2>What happens after you click</h2>
+    <ol class="steps">
+      <li>Your script is saved to GitHub, and GitHub's machines start working. You can close this page and turn off your computer.</li>
+      <li>They make the voice (or transcribe your recording) and the captions, pick a matching clip for every sentence, and render the video.</li>
+      <li>It's uploaded to the channel you chose as <b>private</b>, scheduled for your time.</li>
+      <li>Then open YouTube Studio: add the thumbnail, check the title, <b>watch it once</b>.</li>
+      <li>If many clips were weak matches, it's uploaded <b>without</b> the schedule, so it can't go public unchecked. You'll see "Needs your review" below.</li>
+    </ol>
+  </div>
+</div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+let mode = "script", info = null, pollTimer = null;
+
+/* theme: shared with the dashboard */
+function theme() { return document.documentElement.dataset.theme || "dark"; }
+function setTheme(t) {
+  document.documentElement.dataset.theme = t;
+  try { localStorage.setItem("wizard-theme", t); } catch (e) {}
+  $("theme").textContent = t === "light" ? "\u{1F319} Dark" : "☀ Light";
+}
+try { setTheme(localStorage.getItem("wizard-theme") || "dark"); } catch (e) { setTheme("dark"); }
+$("theme").onclick = () => setTheme(theme() === "light" ? "dark" : "light");
+
+function slugify(s) { return (s || "").normalize("NFKD").replace(/[^\x00-\x7f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").replace(/-{2,}/g, "-").slice(0, 60); }
+function pad(n) { return String(n).padStart(2, "0"); }
+function localInput(d) { return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`; }
+function fmtDur(min) { return min < 60 ? `${Math.max(1, Math.round(min))} min` : `${(min / 60).toFixed(min < 600 ? 1 : 0)} h`; }
+function fmtWhen(s) {
+  if (!s) return "";
+  const d = new Date(s.includes("T") || s.includes("Z") ? s : s.replace(" ", "T"));
+  if (isNaN(d)) return s;
+  return d.toLocaleString(undefined, { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+}
+function ago(s) {
+  const m = (Date.now() - new Date(s)) / 60000;
+  if (m < 1) return "just now";
+  if (m < 60) return `${Math.round(m)} min ago`;
+  if (m < 48 * 60) return `${Math.round(m / 60)} h ago`;
+  return `${Math.round(m / 1440)} days ago`;
+}
+
+/* estimate: same formula as auto_api.estimate_minutes */
+let audioMin = 0;
+function estimate() {
+  if (mode === "speaker") return { narration: audioMin || null, processing: 20 + audioMin * 10 };
+  if (mode !== "script") return { narration: null, processing: 60 };
+  const words = $("script").value.trim().split(/\s+/).filter(Boolean).length;
+  const narration = words / 140;
+  return { words, narration, processing: 8 + narration * 10 };
+}
+function updateHints() {
+  const slug = slugify($("name").value);
+  const lang = $("lang").value || "en";
+  const taken = info && info.names.includes(`${lang}/${slug}`);
+  $("namehint").innerHTML = slug
+    ? (taken ? `<span style="color:var(--danger)">&#9888; <b>${esc(lang + "/" + slug)}</b> already exists &mdash; choose another name.</span>`
+             : `Saved as <b>projects/${esc(lang)}/${esc(slug)}</b>. Only for you; the YouTube title is written automatically.`)
+    : "Only for you. YouTube's title is written automatically.";
+  const e = estimate();
+  $("est").innerHTML = mode === "script" && e.words
+    ? `${e.words.toLocaleString()} words &rarr; about <b>${fmtDur(e.narration)}</b> of video, ready in about <b>${fmtDur(e.processing)}</b>.`
+    : "&nbsp;";
+  const w = $("whenwarn");
+  $("when").disabled = $("nosched").checked;
+  w.className = "msg";
+  if (!$("nosched").checked && $("when").value) {
+    const t = new Date($("when").value);
+    const ready = Date.now() + (e.processing + 60) * 60000;
+    if (t < Date.now()) { w.className = "msg err"; w.textContent = "That time is in the past."; }
+    else if (t < ready) {
+      w.className = "msg warn";
+      w.innerHTML = `That's too soon: the video needs about ${fmtDur(e.processing)} to make, plus time for you to check it. ` +
+        `Pick ${fmtWhen(new Date(ready).toISOString())} or later. If it isn't ready in time, it's uploaded without a schedule.`;
+    }
+  }
+}
+
+document.querySelectorAll("#mode button").forEach(b => b.onclick = () => {
+  mode = b.dataset.m;
+  document.querySelectorAll("#mode button").forEach(x => x.classList.toggle("on", x === b));
+  $("scriptbox").style.display = mode === "script" ? "" : "none";
+  $("linkbox").style.display = mode === "link" ? "" : "none";
+  $("speakerbox").style.display = mode === "speaker" ? "" : "none";
+  if (mode === "speaker" && !$("lang").dataset.touched && info && info.langs.es) $("lang").value = "es";
+  updateHints();
+});
+["name", "lang", "script", "when", "nosched"].forEach(id => $(id).addEventListener("input", updateHints));
+$("nosched").addEventListener("change", updateHints);
+$("lang").addEventListener("change", () => { $("lang").dataset.touched = "1"; });
+
+/* speaker form */
+$("audio").addEventListener("change", () => {
+  audioMin = 0; updateHints();
+  const f = $("audio").files[0];
+  $("audiohint").textContent = "MP3, WAV, M4A... The captions and matching clips are made from what is said.";
+  if (!f) return;
+  const a = new Audio(), url = URL.createObjectURL(f);
+  a.onloadedmetadata = () => {
+    URL.revokeObjectURL(url);
+    if (!isFinite(a.duration) || $("audio").files[0] !== f) return;
+    audioMin = a.duration / 60;
+    $("audiohint").innerHTML = `<b>${fmtDur(audioMin)}</b> of audio, ready in about <b>${fmtDur(estimate().processing)}</b>.` +
+      (info && audioMin > info.max_audio_minutes ? ` <span style="color:var(--danger)">Too long: ${info.max_audio_minutes} min at most.</span>` : "");
+    updateHints();
+  };
+  a.src = url;
+});
+$("cutout").addEventListener("change", () => {
+  const f = $("cutout").files[0], p = $("cutprev");
+  if (p.src) URL.revokeObjectURL(p.src);
+  p.style.display = f ? "" : "none";
+  if (f) p.src = URL.createObjectURL(f); else p.removeAttribute("src");
+});
+async function sendFile(file, label) {
+  const id = Array.from(crypto.getRandomValues(new Uint8Array(16)), b => b.toString(16).padStart(2, "0")).join("");
+  const size = 4 * 1024 * 1024;
+  for (let at = 0; at < file.size; at += size) {
+    $("go").textContent = `Uploading the ${label}... ${Math.round(at / file.size * 100)}%`;
+    for (let tries = 1; ; tries++) {
+      let d = null;
+      try { d = await (await fetch(`/api/auto/upload?id=${id}&offset=${at}`, { method: "POST", body: file.slice(at, at + size) })).json(); }
+      catch (e) { if (tries >= 4) throw new Error(`the ${label} didn't upload (${e.message || e})`); }
+      if (d && d.ok) break;
+      if (d) throw new Error(d.error || `the ${label} didn't upload`);
+      await new Promise(r => setTimeout(r, 1500 * tries));
+    }
+  }
+  return id;
+}
+async function waitJob(id) {
+  for (let misses = 0; ;) {
+    await new Promise(r => setTimeout(r, 2000));
+    try {
+      const d = await (await fetch("/api/auto/job?id=" + id)).json();
+      if (d.done) return d;
+      misses = 0;
+    } catch (e) { if (++misses > 15) throw e; }
+  }
+}
+
+/* channels */
+async function post(url, body) {
+  return (await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body || {}) })).json();
+}
+function chMsg(kind, text) { $("chmsg").className = "msg" + (kind ? " " + kind : ""); $("chmsg").textContent = text || ""; }
+function fillChannels(selected) {
+  $("channel").innerHTML = (info.channels || [{ key: "default", name: "Default channel" }])
+    .map(c => `<option value="${esc(c.key)}">${esc(c.name)}</option>`).join("");
+  if ([...$("channel").options].some(o => o.value === selected)) $("channel").value = selected;
+}
+function chNeedClient(need) {
+  $("chclient").style.display = need ? "" : "none";
+  $("chsteps").style.display = need ? "none" : "";
+}
+async function openChannels(open) {
+  $("chpanel").style.display = open ? "" : "none";
+  $("chopen").setAttribute("aria-expanded", open);
+  if (!open) return;
+  try { chNeedClient(!(await (await fetch("/api/channels/info")).json()).client); }
+  catch (e) { chMsg("err", "Couldn't reach the dashboard server. Is it still running?"); }
+}
+$("chopen").onclick = () => openChannels($("chpanel").style.display === "none");
+$("chfile").addEventListener("change", async () => {
+  const f = $("chfile").files[0];
+  if (!f) return;
+  chMsg("");
+  try {
+    if (f.size > 20000) throw new Error("That isn't the Google client file.");
+    const d = await post("/api/channels/client", { text: await f.text() });
+    if (!d.ok) throw new Error(d.error);
+    chNeedClient(false);
+  } catch (e) { chMsg("err", e.message || String(e)); }
+  $("chfile").value = "";
+});
+$("chsign").onclick = async () => {
+  // opened now, during the click, or the browser would block it
+  const w = window.open("", "_blank");
+  chMsg(""); $("chlink").innerHTML = ""; $("chdone").style.display = "none"; $("chsecval").value = ""; $("chaddr").value = "";
+  try {
+    const d = await post("/api/channels/start");
+    if (!d.ok) throw new Error(d.error);
+    if (w) { w.opener = null; w.location = d.url; }
+    $("chlink").innerHTML = ` <a href="${esc(d.url)}" target="_blank" rel="noopener" style="font-size:13px">Page didn't open? Click here</a>`;
+  } catch (e) { if (w) w.close(); chMsg("err", e.message || String(e)); }
+};
+$("chsave").onclick = async () => {
+  if (!$("chaddr").value.trim()) { chMsg("err", "Paste the address first."); $("chaddr").focus(); return; }
+  $("chsave").disabled = true; $("chsave").textContent = "Checking with Google...";
+  chMsg("");
+  try {
+    const d = await post("/api/channels/finish", { address: $("chaddr").value });
+    if (!d.ok) throw new Error(d.error);
+    info.channels = (info.channels || []).filter(c => c.key !== d.key).concat({ key: d.key, name: d.name });
+    fillChannels(d.key);
+    $("chaddr").value = ""; $("chlink").innerHTML = "";
+    chMsg(d.pushed ? "ok" : "warn", `Signed in to ${d.name}. One step left.` +
+      (d.pushed ? " Not the channel you wanted? Sign in again and choose the other one."
+                : ` The channel list couldn't be sent to GitHub (${d.push_error}). Click Sync code on the dashboard, then add the channel again.`));
+    $("chsecname").value = d.secret; $("chsecval").value = d.value;
+    $("chghlink").href = d.new_secret_url || "https://github.com";
+    $("chafter").innerHTML = (d.secrets_url ? `If GitHub says the name already exists, <a href="${esc(d.secrets_url)}" target="_blank" rel="noopener">update the old one</a> instead. ` : "") +
+      (d.check_url ? `To test it: <a href="${esc(d.check_url)}" target="_blank" rel="noopener">connection check</a> &rarr; Run workflow &rarr; type <b>${esc(d.key)}</b>.` : "");
+    $("chdone").style.display = "";
+  } catch (e) { chMsg("err", e.message || String(e)); }
+  finally { $("chsave").disabled = false; $("chsave").textContent = "Add this channel"; }
+};
+document.querySelectorAll("[data-copy]").forEach(b => b.onclick = async () => {
+  const el = $(b.dataset.copy);
+  try { await navigator.clipboard.writeText(el.value); b.textContent = "Copied"; }
+  catch (e) { el.type = "text"; el.select(); b.textContent = "Press Ctrl+C"; }
+  setTimeout(() => { b.textContent = "Copy"; }, 2500);
+});
+
+async function boot() {
+  try { info = await (await fetch("/api/auto/info")).json(); } catch (e) { info = { langs: { en: "English" }, names: [], timezone: "Asia/Karachi" }; }
+  $("lang").innerHTML = Object.entries(info.langs).map(([k, v]) => `<option value="${esc(k)}">${esc(v)}</option>`).join("");
+  let last = null;
+  try { last = localStorage.getItem("auto-channel"); } catch (e) {}
+  fillChannels(last);
+  if (location.hash === "#channels") { openChannels(true); $("chopen").scrollIntoView({ block: "center" }); }
+  const d = new Date(); d.setDate(d.getDate() + 1); d.setHours(18, 0, 0, 0);
+  $("when").value = localInput(d);
+  $("tzhint").textContent = `Your computer's time. The upload uses ${info.timezone} time, so keep your computer's clock on ${info.timezone}.`;
+  updateHints();
+  loadVideos();
+}
+
+$("go").onclick = async () => {
+  const r = $("result");
+  const body = {
+    name: $("name").value, lang: $("lang").value, mode,
+    text: mode === "script" ? $("script").value : $("link").value.trim(),
+    documentary: $("documentary").checked, channel: $("channel").value,
+    publish_at: $("nosched").checked ? "" : $("when").value.replace("T", " "),
+  };
+  if (!slugify(body.name)) { r.className = "msg err"; r.textContent = "Give the video a name first."; $("name").focus(); return; }
+  if (!$("nosched").checked && !$("when").value) { r.className = "msg err"; r.textContent = "Pick when it should go public, or tick \"Don't schedule\"."; return; }
+  const audio = $("audio").files[0], cutout = $("cutout").files[0];
+  if (mode === "speaker" && !(audio && cutout)) { r.className = "msg err"; r.textContent = audio ? "Choose the cutout image." : "Choose the audio file."; return; }
+  $("go").disabled = true; $("go").textContent = "Sending to GitHub...";
+  r.className = "msg"; r.textContent = "";
+  try { localStorage.setItem("auto-channel", body.channel); } catch (e) {}
+  try {
+    if (mode === "speaker") {
+      Object.assign(body, { text: "", speaker: $("speaker").value, watermark: $("watermark").value, side: $("side").value, accent: $("accent").value });
+      body.cutout_id = await sendFile(cutout, "cutout");
+      body.audio_id = await sendFile(audio, "audio");
+      $("go").textContent = "Preparing and sending to GitHub...";
+    }
+    let d = await (await fetch("/api/auto/create", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) })).json();
+    if (d.ok && d.job) d = await waitJob(d.job);
+    if (d.ok) {
+      r.className = "msg ok";
+      r.innerHTML = `&#9989; <b>Started.</b> GitHub is making <b>${esc(d.project)}</b> for <b>${esc(d.channel)}</b> now. Its progress shows in "Your auto videos" below. ` +
+        `You can close this page.` + (d.actions ? ` (<a href="${esc(d.actions)}" target="_blank" rel="noopener">details on GitHub</a>)` : "");
+      $("name").value = ""; $("script").value = ""; $("link").value = "";
+      ["audio", "cutout"].forEach(id => { $(id).value = ""; $(id).dispatchEvent(new Event("change")); });
+      info.names.push(d.project);
+      updateHints();
+      setTimeout(() => loadVideos(true), 8000);
+    } else {
+      r.className = "msg err";
+      r.innerHTML = esc(d.error || "Something went wrong.") + (d.log ? `<pre class="log">${esc(d.log)}</pre>` : "");
+    }
+  } catch (e) {
+    r.className = "msg err"; r.textContent = "Couldn't finish: " + (e.message || e);
+  } finally {
+    $("go").disabled = false; $("go").innerHTML = "&#128640; Make the video";
+  }
+};
+
+function failureBox(v) {
+  const f = v.failure || {};
+  const why = f.message
+    ? `<pre class="log" style="color:var(--text)">${esc(f.message)}</pre>`
+    : `<div>Open "See what went wrong" &mdash; the red box at the top of that page says why.</div>`;
+  return `<div class="msg err" style="display:block;margin-top:8px">
+      <b>Stopped at: ${esc(f.step || "a step")}</b>${why}
+      <div style="margin-top:8px">Fixed the cause, or it was a temporary hiccup?
+        <button class="linkbtn" data-retry="${esc(v.project)}" data-when="${esc(v.publish_at || "")}">&#8635; Try again</button>
+        <span class="hint">Finished parts are kept; it continues where it stopped.</span></div>
+    </div>`;
+}
+
+document.addEventListener("click", async (ev) => {
+  const b = ev.target.closest("[data-retry]");
+  if (!b) return;
+  let when = b.dataset.when;
+  if (when) {
+    const t = new Date(when.replace(" ", "T"));
+    if (isNaN(t) || t < Date.now() + 2 * 3600 * 1000) {
+      const nw = prompt("The planned publish time is too close or past. New time (YYYY-MM-DD HH:MM), or leave empty for no schedule:", "");
+      if (nw === null) return;
+      when = nw.trim();
+    }
+  }
+  b.disabled = true; b.textContent = "Starting...";
+  try {
+    const d = await (await fetch("/api/auto/retry", { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ project: b.dataset.retry, publish_at: when }) })).json();
+    b.textContent = d.ok ? "Started again" : ("Failed: " + (d.error || "?"));
+    if (d.ok) setTimeout(() => loadVideos(true), 8000);
+  } catch (e) { b.textContent = "Failed: " + e; }
+});
+
+function videoCard(v) {
+  let chip, extra = "";
+  const running = v.status !== "completed";
+  if (running) {
+    chip = `<span class="chip run"><span class="spin"></span>${v.status === "queued" ? "Waiting to start" : "Working"}</span>`;
+    extra = v.step ? `Now: ${esc(v.step)}` : "";
+  } else if (v.conclusion === "success" && v.youtube && v.review) {
+    chip = `<span class="chip warn">&#9888; Needs your review</span>`;
+  } else if (v.conclusion === "success" && v.youtube) {
+    chip = `<span class="chip ok">&#9989; On YouTube (${esc(v.youtube.privacy || "private")})</span>`;
+  } else if (v.conclusion === "success") {
+    chip = `<span class="chip warn">Made, not uploaded</span>`;
+  } else if (v.conclusion === "cancelled") {
+    chip = `<span class="chip err">Cancelled</span>`;
+  } else {
+    chip = `<span class="chip err">&#10060; Failed</span>`;
+  }
+  const sched = v.youtube
+    ? (v.youtube.publish_at ? `Goes public ${esc(fmtWhen(v.youtube.publish_at))}` : `Not scheduled &mdash; publish it in Studio`)
+    : (v.publish_at ? `Planned: ${esc(fmtWhen(v.publish_at))}` : "No schedule");
+  const links = [];
+  if (v.youtube && v.youtube.studio) links.push(`<a href="${esc(v.youtube.studio)}" target="_blank" rel="noopener">&#9998; Edit in Studio</a>`);
+  if (v.youtube && v.youtube.url) links.push(`<a href="${esc(v.youtube.url)}" target="_blank" rel="noopener">&#9654; Watch</a>`);
+  if (v.release && !running) links.push(`<a href="${esc(v.release)}" target="_blank" rel="noopener">&#11015; Video file</a>`);
+  if (v.run_url) links.push(`<a href="${esc(v.run_url)}" target="_blank" rel="noopener">${v.conclusion === "failure" ? "&#128269; See what went wrong" : "Details"}</a>`);
+  return `<div class="v">
+    <div class="top"><span class="name">${esc(v.project)}</span><span class="grow"></span>${chip}</div>
+    ${v.youtube && v.youtube.title ? `<div class="title">&ldquo;${esc(v.youtube.title)}&rdquo;</div>` : ""}
+    <div class="meta">${v.youtube && v.youtube.channel_name ? `<b>${esc(v.youtube.channel_name)}</b> &middot; ` : ""}${sched} &middot; started ${esc(ago(v.started))}${extra ? " &middot; " + extra : ""}</div>
+    ${v.review ? `<div class="meta" style="color:var(--warn)">Uploaded without the schedule: ${esc(v.review.join("; "))}. Watch it, then schedule it in Studio.</div>` : ""}
+    ${v.conclusion === "failure" ? failureBox(v) : ""}
+    <div class="links">${links.join("")}</div>
+  </div>`;
+}
+
+async function loadVideos(force) {
+  clearTimeout(pollTimer);
+  let d;
+  try { d = await (await fetch("/api/auto/status" + (force ? "?force=1" : ""))).json(); }
+  catch (e) { d = { ok: false, error: "Couldn't reach the dashboard server." }; }
+  const box = $("videos");
+  if (!d.ok) {
+    box.innerHTML = `<div class="msg err" style="display:block">${esc(d.error)}</div>`;
+  } else if (!d.runs.length) {
+    box.innerHTML = `<div class="empty">No auto videos yet. Make one above.</div>`;
+  } else {
+    box.innerHTML = d.runs.map(videoCard).join("");
+  }
+  $("checked").textContent = d.checked ? `Checked ${new Date(d.checked).toLocaleTimeString()}` + (d.stale ? ` (${d.stale})` : "") : "";
+  const busy = d.ok && d.runs.some(v => v.status !== "completed");
+  pollTimer = setTimeout(loadVideos, busy ? 60000 : 300000);
+}
+$("refresh").onclick = () => loadVideos(true);
+boot();
+</script>
+</body>
+</html>
